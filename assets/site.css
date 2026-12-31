@@ -1,0 +1,760 @@
+/* Fortune Work Smarter: site styles (index.html and work/*.html) */
+
+:root {
+  --bg: #0b0b0c;
+  --panel: #121214;
+  --panel-2: #19191c;
+  --line: rgba(245, 244, 240, 0.1);
+  --line-2: rgba(245, 244, 240, 0.22);
+  --text: #f5f4f0;
+  --muted: #a3a5ab;
+  --accent: #f2c230;
+  --accent-text: #f2c230;   /* the accent where it is text, an icon or a ring */
+  --accent-hover: #ffd24a;
+  --accent-ink: #0b0b0c;
+  --error: #ff8f80;
+  --panel-3: #202024;       /* hover fill of secondary buttons */
+  --dot: #56575c;
+  --scroll: #3a3a40;
+  --shot: #1c1c1f;          /* behind a screenshot while it loads */
+  --well: #070709;
+  --night: #0b0b0c;         /* the dark ground itself, for media that only works on dark (hero video, 3D icons, logo) */
+  --r-card: 12px;
+  --r-btn: 6px;
+  --wrap: 1040px;
+  --pad: 24px;
+  --sec: 104px;
+  --font: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 104px; -webkit-text-size-adjust: 100%; scrollbar-color: var(--scroll) var(--bg); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; }
+
+/* PAGE BACKGROUND (home page). A layer fixed to the screen behind all content: a still picture first, with the video
+   on top of it once its matching frame is ready (site.js fetches the video on wide mouse screens only, and steps it with the scroll;
+   it never plays by itself).
+   .pagebg itself is as tall as the whole page, which is what the scroll engine measures: its --sc-p says how far down the page the
+   visitor is, and the slow drift further down in this file reads it. html is the box it is measured against.
+   --pagebg-dim is the dark overlay. At 0.84 the lightest grey text keeps 5.2:1 even over a pure white spot in the video (AA needs 4.5:1). */
+html { position: relative; }
+.pagebg { --pagebg-dim: 0.84; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.pagebg__view { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; background: var(--bg); }
+.pagebg__media { position: absolute; inset: 0; background: url("bg-page-poster.webp") center / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .pagebg__media { background-image: url("bg-page-poster-portrait.webp"); } }
+.pagebg__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms ease; }
+.pagebg__video.is-on { opacity: 1; }
+.pagebg__view::after { content: ""; position: absolute; inset: 0; background: rgba(11, 11, 12, var(--pagebg-dim)); }
+img { height: auto; }
+a { color: inherit; text-underline-offset: 0.18em; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+input, textarea { caret-color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(100% - 2 * var(--pad), var(--wrap)); margin-inline: auto; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 100; padding: 10px 14px; background: var(--accent); color: var(--accent-ink); border-radius: var(--r-btn); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 16px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* type */
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(44px, 6.6vw, 76px); line-height: 1; letter-spacing: -0.03em; }
+h2 { font-size: clamp(30px, 3.9vw, 44px); line-height: 1.06; }
+h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+.lead { color: var(--muted); font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.muted { color: var(--muted); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  background: var(--panel-2); color: var(--text);
+  font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 11px 24px; border: 1px solid transparent; border-radius: var(--r-btn);
+  font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--primary { background: var(--accent); color: var(--accent-ink); }
+.btn--ghost { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { background: var(--accent-hover); }
+  .btn--ghost:hover { border-color: var(--line-2); background: var(--panel-3); }
+}
+
+/* dashed rule with end dots */
+.rule { position: relative; height: 1px; margin: 0; border: 0; overflow: visible; background: repeating-linear-gradient(90deg, var(--line-2) 0 4px, transparent 4px 9px); }
+.rule::before, .rule::after { content: ""; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+.rule::before { left: 0; }
+.rule::after { right: 0; }
+
+/* nav */
+/* the header is a full-width strip in the page colour, with no box of its own: content slides under it while scrolling,
+   and the open phone menu sits on the same solid colour */
+.nav { position: sticky; top: 16px; z-index: 50; margin-top: 16px; background: var(--bg); }
+/* the header only takes focus from the back-to-top button, as a starting point for Tab: no ring around the whole strip */
+.nav:focus { outline: none; }
+/* covers the strip above the floating bar, so page content does not show through it while scrolling */
+.nav::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; background: var(--bg); }
+.nav__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  /* no box: no fill and no outline. The border stays at 1px but transparent, so the bar keeps its exact size. */
+  padding: 9px 10px 9px 16px; border: 1px solid transparent; border-radius: 10px; background: transparent;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
+.brand img { width: 28px; height: 28px; }
+.nav__links { display: flex; align-items: center; gap: 4px; }
+.nav__links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; border-radius: 6px; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; color: var(--text); transition: background-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .nav__links a:hover { background: var(--panel-2); } }
+.nav__side { display: flex; align-items: center; gap: 8px; }
+/* six links and the "Work with me" button: just above the width where the menu button takes over the links sit a little closer, so the row stays on one line.
+   The button never breaks its label over two lines. */
+.nav__side .btn { flex: none; white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 939px) { .nav__links { gap: 0; } .nav__links a { padding: 0 6px; } }
+@media (min-width: 940px) and (max-width: 979px) { .nav__links { gap: 2px; } .nav__links a { padding: 0 8px; } }
+.nav__toggle { display: none; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--panel-2); cursor: pointer; transition: transform 160ms var(--ease-out); }
+.nav__toggle:active { transform: scale(0.97); }
+.nav__toggle span { display: block; width: 18px; height: 2px; margin: 4px auto; background: var(--text); border-radius: 2px; transition: transform 200ms var(--ease-out), opacity 150ms ease; }
+.nav__toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav__toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav__toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 899px) {
+  .js .nav__toggle { display: block; }
+  .nav__bar { flex-wrap: wrap; }
+  .nav__links { order: 3; flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 0 6px; border-top: 1px solid var(--line); margin-top: 8px; }
+  .js .nav__links { display: none; }
+  .js .nav.is-open .nav__links { display: flex; }
+  .nav__links a { padding: 0 8px; font-size: 17px; }
+  .brand__rest { display: none; }
+  /* without JS the menu is always open: let the bar scroll away instead of covering a third of the screen */
+  html:not(.js) .nav { position: static; }
+}
+
+/* sections */
+.section { padding-block: var(--sec); }
+.section--flush { padding-bottom: 0; }
+/* a section that continues the one before it (testimonials and numbers after the portfolio, contact after about) sits half as far from it */
+.section--join { padding-top: 0; }
+.head { display: grid; justify-items: center; gap: 20px; max-width: 680px; margin: 0 auto 56px; text-align: center; }
+.head--left { justify-items: start; margin-inline: 0; text-align: left; }
+
+.card { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+
+/* hero */
+/* the hero stays on the plain page colour, because its own video is blended into that colour; the page background fades in over the
+   hero's bottom padding (--hero-fade), so it arrives with the section after it */
+.hero { --hero-fade: 104px; padding-block: 88px var(--hero-fade); background: linear-gradient(to bottom, var(--bg) calc(100% - var(--hero-fade)), transparent); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 56px; align-items: center; }
+.hero__text { display: grid; justify-items: start; gap: 24px; }
+.hero__text .lead { max-width: 34em; }
+/* headline: always two lines, the first word in the accent colour */
+.hero__hl { color: var(--accent-text); }
+/* second line of the headline: the words that site.js types and deletes. Always one line, and one size for every phrase:
+   --hero-fit is the width of the longest phrase in em (8.03 for "improves accuracy") plus room for the cursor, so the line is never wider than the text column
+   (100cqi is that column's width). site.js measures it again if the phrases are changed. Where it is not needed the line keeps the headline's size. */
+.hero__text { container-type: inline-size; }
+.hero__l2 { display: block; position: relative; font-size: 0.72em; font-size: min(1em, calc(100cqi / var(--hero-fit, 8.23))); letter-spacing: -0.03em; white-space: nowrap; }
+/* the typed words are drawn from data-text, so the page's own text stays "Automation saves time" (kept for screen readers in a hidden copy).
+   The zero-width space keeps the line's height while it is empty. The cursor is a bar in the text's own colour. */
+.hero__type::before { content: attr(data-text) "\200B"; }
+.hero__type::after { content: ""; display: inline-block; width: max(2px, 0.055em); height: 0.8em; margin-left: 0.07em; vertical-align: -0.06em; background: currentColor; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+/* media slots: a box with a fixed ratio for one image or one video, so swapping the file never moves the layout.
+   Empty (no data-src, or the file is missing) it shows a dashed placeholder with its name and export size. site.js puts the media in. */
+.slot { position: relative; display: block; aspect-ratio: var(--slot-ratio, 3 / 2); border: 1px dashed var(--line-2); border-radius: var(--slot-r, var(--r-card)); overflow: hidden; background: var(--panel); }
+.slot::after { content: attr(data-slot) " \00b7  " attr(data-size); position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.slot > img, .slot > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.slot--contain > img, .slot--contain > video { object-fit: contain; }
+.slot.is-filled { border-style: solid; border-color: var(--line); }
+.slot.is-filled::after { content: none; }
+/* hero: the video floats on the page. No frame or panel; its near-black background is blended into the page colour, and all four edges fade out.
+   The slot keeps its 3:2 box in the layout. The 16:9 video inside is centred on it and a little wider than it (--bleed each side, never past the page edge
+   or into the text column). --fade is the width of the edge fade: 60px on wide screens, less on small ones so it does not swallow the drawing. */
+.slot--hero { --slot-ratio: 3 / 2; --slot-r: 10px; }
+.slot--hero.is-filled { --bleed: min(9.2%, max(16px, calc((100vw - var(--wrap)) / 2 - 16px))); --fade: clamp(28px, 4.2vw, 60px); border: 0; border-radius: 0; background: none; overflow: visible; mix-blend-mode: lighten; }
+.slot--hero > video {
+  inset: 0 auto 0 calc(-1 * var(--bleed)); width: calc(100% + 2 * var(--bleed)); height: auto; margin-block: auto; aspect-ratio: 16 / 9; pointer-events: none;
+  --edge: transparent, rgba(0, 0, 0, 0.7) calc(var(--fade) * 0.4), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0, 0, 0, 0.7) calc(100% - var(--fade) * 0.4), transparent;
+  -webkit-mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+  mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.slot--about { --slot-ratio: 492 / 267; background: var(--well); }
+
+/* problem */
+/* who this is for: a row of cards that scrolls sideways. Three show on desktop, two on tablet, one and a bit on phones.
+   The cards share the row's four lines (picture, title, pain, link), so every card is the same height and its link sits at the bottom. */
+.who__track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); grid-template-rows: auto auto 1fr auto; column-gap: 20px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px;
+}
+.who__track::-webkit-scrollbar { display: none; }
+/* the row can take keyboard focus (arrow keys move it). Its outline is for keyboard use only: after a click or tap the script marks the row
+   with data-pointer until a key is pressed, so the outline cannot come back on its own, for example when returning to the window. */
+.who__track:focus:not(:focus-visible), .who__track[data-pointer] { outline: none; }
+.who__track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+@media (hover: hover) and (pointer: fine) { .who__track { cursor: grab; } }
+/* position: relative keeps the hidden screen-reader text of a card inside the scrolling row, so it cannot widen the page */
+.who__card { position: relative; grid-row: span 4; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; row-gap: 14px; justify-items: center; padding: 36px 28px 28px; text-align: center; }
+@supports (grid-template-rows: subgrid) { .who__card { grid-template-rows: subgrid; } }
+.who__card > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.who__slot { width: 104px; margin-bottom: 14px; --slot-ratio: 1 / 1; --slot-r: 10px; }
+.who__slot::after { padding: 6px; font-size: 11px; }
+.who__pain { color: var(--muted); font-size: 16px; text-wrap: pretty; }
+.who__link { display: inline-flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--accent-text); font-size: 15px; font-weight: 600; text-underline-offset: 0.22em; }
+/* the dots sit on a short dashed line, like the dividers between sections */
+.who__dots { display: flex; width: fit-content; min-height: 44px; margin: 16px auto 0; background: repeating-linear-gradient(90deg, var(--line-2) 0 4px, transparent 4px 9px) center / 100% 1px no-repeat; }
+.who__dots[hidden] { display: none; }
+/* PINNED (site.js adds .who-pin to the section on wide mouse screens; everywhere else none of this applies and the row above is unchanged).
+   The section becomes one screen plus the distance the cards travel, and its .wrap holds still at the top for exactly that distance
+   (the scroll engine sets the height and checks the sticky). The heading and the cards sit together in the middle of the space under the nav.
+   The cards move by the engine's progress for the section: --sc-p runs 0 to 1 over the pinned stretch, --who-travel is the distance in px,
+   so one pixel of scroll is one pixel of movement. The row no longer scrolls by itself: it only cuts off what is outside it. */
+.who-pin { padding-block: 0; }
+.who-pin > [data-sc-stage] { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; padding-top: var(--who-top, 84px); }
+/* the three gaps come from site.js: tight in a window that only just fits, the usual ones in a taller window. The heading, the cards and the dots
+   stay one block, centred in the space under the menu bar, so any spare height is split above and below. */
+.who-pin .head { gap: var(--who-gap-head, 20px); margin-bottom: var(--who-gap-cards, 56px); }
+.who-pin .who { margin-bottom: calc(var(--who-tuck, 0px) * -1); }
+.who-pin .who__dots { margin-top: var(--who-gap-dots, 16px); }
+.who-pin .who__track { overflow-x: clip; scroll-snap-type: none; cursor: auto; }
+.who-pin .who__card { translate: calc(var(--sc-p, 0) * var(--who-travel, 0px) * -1) 0; will-change: transform; }
+.who-pin .who__card .who__slot[data-sc-act] { translate: none; }
+.who__dots button { position: relative; width: 30px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.who__dots button::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 4px var(--bg); transition: background-color 150ms ease; }
+.who__dots button[aria-current="true"]::before { background: var(--text); }
+@media (hover: hover) and (pointer: fine) { .who__dots button:hover::before { background: var(--muted); } .who__dots button[aria-current="true"]:hover::before { background: var(--text); } }
+
+/* capabilities ("My services"): four cards, two to a row from 600px, one under the other on phones. Not four in a row: in the 1040px column
+   a card's text would be 189px wide, about 20 characters a line. Never three and one.
+   A card, top to bottom: a 16:10 picture banner (media slot what-1 to what-4), the title, a description, a line of examples.
+   Each row of cards has four lines (picture, title, description, examples) and both its cards sit on all four, so the titles line up, the
+   descriptions start together and the examples sit at the bottom, whatever the lengths. The spacing is on the parts, not on the lines;
+   the 20px between the two rows is a margin on the second row's cards. */
+.caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 0 20px; }
+.cap { grid-row: span 4; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; padding: 28px; }
+.cap:nth-child(n + 3) { margin-top: 20px; }
+@supports (grid-template-rows: subgrid) { .cap { grid-template-rows: subgrid; } }
+.cap__slot { --slot-ratio: 16 / 10; margin-bottom: 24px; }
+.cap h3 { margin-bottom: 10px; }
+.cap__text { text-wrap: pretty; }
+.cap__eg { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.cap__eg span { color: var(--text); font-weight: 600; }
+/* the picture is 10% larger than its frame, so it can shift 5% up or down behind it (site.js, parallax) without showing an edge.
+   Hover: it grows to 1.04 in 200ms. The zoom uses the scale property, the scroll shift uses transform, so neither slows the other. */
+.cap__slot > img { inset: -5%; width: 110%; height: 110%; max-width: none; }
+/* what-2: if the frame ever stops matching the picture's 16:10, crop around the flying robot (it sits right of centre, a little above the middle) */
+.cap__slot[data-slot="what-2"] > img { object-position: 65% 42%; }
+/* what-4 is a screenshot of a whole page, so nothing of it may fall outside the frame: it is drawn at exactly the frame's size
+   and does not shift with the scroll (the override is next to the shift rule, further down). It still zooms on hover like the others. */
+.cap__slot[data-slot="what-4"] > img { inset: 0; width: 100%; height: 100%; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cap__slot > img { transition: scale 200ms var(--ease-out); }
+  .cap:hover .cap__slot > img { scale: 1.04; }
+}
+.icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); }
+.num { color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+/* tools */
+.tools { padding-block: 0; }
+/* the label sits above the chips and both are centred. The three spaces (top rule to label, label to chips, chips to bottom rule) are the same 32px. */
+.tools__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 32px; }
+/* the label is the section's h2, shown with the shared .pill style (as "How I work" is); here it only needs centring over the chips */
+.tools__in > .pill { justify-self: center; }
+.logos { display: flex; flex-wrap: wrap; gap: 12px 12px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 16px 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.logo img { width: 22px; height: 22px; object-fit: contain; }
+.logo img.is-ink { filter: invert(1); }
+/* home page "Tech stack": twelve chips. A plain wrap leaves uneven rows (8 + 4 on a wide screen, a single chip on the last row on phones),
+   so the rows follow the width of the block: 6 + 6 (the wider row is 733px), then 4 + 4 + 4, then 3 + 3 + 3 + 3 with slightly smaller chips.
+   A row ends at a zero-height, full-width flex item that `order` places between the chips (the chips keep their order in the page).
+   There are only two of those, so the third break on phones (after the ninth chip) is an equal margin on the outside of the seventh and
+   the ninth: wide enough that the tenth cannot join their row, never so wide that the three part, and the same on both sides so the row
+   stays centred. Row spacing is a margin on the chips, because a row gap would count the empty rows as well.
+   If a chip is added, removed or renamed, these numbers need working out again.
+   The lists on the case study pages are not inside .tools__in and wrap as before. */
+.tools__in { container-type: inline-size; }
+.tools__in .logos { justify-content: center; row-gap: 0; margin-bottom: -12px; }
+.tools__in .logos::before, .tools__in .logos::after { content: ""; flex: 0 0 100%; height: 0; }
+.tools__in .logos::before { order: 1; }
+.tools__in .logos::after { order: 3; }
+.tools__in .logo { margin-bottom: 12px; }
+.tools__in .logo:nth-child(n+7) { order: 2; }
+@container (max-width: 759px) {
+  .tools__in .logo:nth-child(n+5) { order: 2; }
+  .tools__in .logo:nth-child(n+9) { order: 4; }
+}
+@container (max-width: 499px) {
+  .tools__in .logos { column-gap: 8px; margin-bottom: -8px; }
+  .tools__in .logo { gap: 8px; min-height: 40px; margin-bottom: 8px; padding: 8px 11px 8px 8px; font-size: 14px; }
+  .tools__in .logo img { width: 20px; height: 20px; }
+}
+@container (max-width: 429px) {
+  .tools__in .logo:nth-child(n+4) { order: 2; }
+  .tools__in .logo:nth-child(n+7) { order: 4; }
+  .tools__in .logo:nth-child(7) { margin-left: max(0px, calc(50% - 170px)); }
+  .tools__in .logo:nth-child(9) { margin-right: max(0px, calc(50% - 170px)); }
+}
+@container (max-width: 319px) {
+  .tools__in .logos { column-gap: 6px; margin-bottom: -6px; }
+  .tools__in .logo { gap: 6px; min-height: 36px; margin-bottom: 6px; padding: 6px 9px 6px 6px; font-size: 13px; }
+  .tools__in .logo:nth-child(7) { margin-left: max(0px, calc(50% - 145px)); }
+  .tools__in .logo:nth-child(9) { margin-right: max(0px, calc(50% - 145px)); }
+  .tools__in .logo img { width: 16px; height: 16px; }
+}
+
+/* how I work */
+/* how I work. Below 900px: the heading, then the five steps as a list, one under the other (number, icon, title on a dashed rule each).
+   From 900px: a journey (see the block after the list rules). */
+.process__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.process__head { display: grid; justify-items: start; gap: 20px; }
+.steps > li { display: grid; grid-template-columns: 44px 48px minmax(0, 1fr); gap: 20px; align-items: center; padding-block: 28px; border-bottom: 1px dashed var(--line-2); }
+.steps > li:first-child { border-top: 1px dashed var(--line-2); }
+.steps .num { color: var(--accent-text); font-size: 15px; }
+.steps h3 { font-size: 24px; }
+/* the journey, 900px and up: the heading centred on top, then the five steps left to right on one dashed line that runs from the first step's dot
+   to the last one's. In each step: the icon above the line, a dot on the line, the number right under the dot, the title under that.
+   The icon files are 176px and are drawn at 88px (a 65px box, picture at 135% of it as everywhere else), so they stay sharp on dense screens. */
+@media (min-width: 900px) {
+  .process__grid { gap: 56px; }
+  .process__head { justify-items: center; text-align: center; }
+  .steps { --ic: 65px; --drop: 28px; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .steps::before { content: ""; position: absolute; left: 10%; right: 10%; top: calc(var(--ic) + var(--drop) + 3px); height: 1px; background: repeating-linear-gradient(90deg, var(--line-2) 0 4px, transparent 4px 9px); }
+  .steps > li, .steps > li:first-child { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--ic) 7px auto auto; gap: 0; justify-items: center; align-items: start; align-content: start; padding: 0 12px; border: 0; text-align: center; }
+  .steps > li::before { content: ""; grid-row: 2; width: 7px; height: 7px; margin-top: var(--drop); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px var(--bg); }
+  .steps .icon { grid-row: 1; width: var(--ic); height: var(--ic); }
+  .steps .num { grid-row: 3; margin-top: calc(var(--drop) + 14px); line-height: 1.2; }
+  .steps h3 { grid-row: 4; margin-top: 8px; font-size: 20px; line-height: 1.2; }
+}
+/* "How I work" pictures (assets/how-1.webp to how-5.webp): each file is a 3D icon with its glow around it, 130x130, the icon about three quarters of that.
+   The picture is drawn 135% the size of the icon box and centred on it, so the icon itself is about as large as the box; the box has no border or fill.
+   The glow fades out in a round shape well inside the picture's edge (a wide fade from each side, crossed with a circle), so no square shows.
+   To swap one, replace the file. */
+.icon--art { position: relative; border: 0; border-radius: 0; background: none; }
+.icon--art img {
+  position: absolute; left: -17.7%; top: -17.7%; width: 135.4%; height: 135.4%; max-width: none; pointer-events: none;
+  --edge: transparent, #000 11%, #000 89%, transparent;
+  -webkit-mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge)), radial-gradient(circle farthest-corner, #000 58%, transparent 82%);
+  mask-image: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge)), radial-gradient(circle farthest-corner, #000 58%, transparent 82%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+
+/* portfolio */
+.work { display: grid; }
+.work__item { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; padding-block: 40px; }
+.work__text { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 14px; }
+.work__text > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.work__text > :empty { display: none; }
+.work__meta { color: var(--muted); font-size: 15px; }
+.work__metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0.18em; font-size: clamp(48px, 5.6vw, 64px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 10px; }
+.work__metric small { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; font-size: 0.5em; font-weight: 600; letter-spacing: -0.01em; color: var(--accent-text); }
+/* count-up (site.js): the running number is drawn over a hidden copy of the final number, so the width never changes */
+.count { position: relative; display: inline-block; }
+.count__ghost { visibility: hidden; }
+.count__live { position: absolute; left: 0; top: 0; }
+.work__metric--line { display: block; white-space: normal; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.work__result { color: var(--text); font-size: 17px; font-weight: 500; }
+.work__desc { color: var(--muted); font-size: 16px; }
+.work__text .btn { margin-top: 14px; align-self: end; }
+.work__shot { display: block; align-self: center; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--shot); }
+.work__shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: left top; transition: transform 250ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .work__shot:hover img { transform: scale(1.02); } }
+
+/* testimonials */
+.said__bar { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
+.said__bar .head { margin: 0; }
+.said__nav { display: flex; gap: 10px; }
+.round { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); cursor: pointer; transition: transform 160ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, opacity 150ms ease; }
+.round:active:not([disabled]) { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .round:hover:not([disabled]) { border-color: var(--line-2); background: var(--panel-3); } }
+.round[disabled] { opacity: 0.35; cursor: default; }
+.round svg { width: 16px; height: 16px; }
+.said__track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(470px, 86%); grid-template-rows: auto 1fr auto; column-gap: 20px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding-bottom: 4px; overscroll-behavior-x: contain;
+}
+.said__track::-webkit-scrollbar { display: none; }
+/* each card spans the row's three lines (tag, quote, name), so a tag or a role that wraps moves every card together */
+/* position: the hidden screen-reader text in the "View more" button is absolutely placed; it must stay inside its card, or cards off to the side widen the page */
+.quote { position: relative; grid-row: span 3; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: 24px; padding: 32px; }
+@supports (grid-template-rows: subgrid) { .quote { grid-template-rows: subgrid; } }
+.quote > *, .quote blockquote p { min-width: 0; overflow-wrap: anywhere; }
+.quote__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; align-self: start; }
+.quote__stars { display: inline-flex; flex: none; gap: 2px; color: var(--accent-text); }
+.quote__stars svg { flex: none; width: 16px; height: 16px; }
+.quote__tag { min-width: 0; padding: 6px 12px; border-radius: 6px; background: var(--panel-2); color: var(--accent-text); font-size: 13px; font-weight: 500; line-height: 1.3; }
+.quote blockquote { display: grid; align-content: start; gap: 14px; font-size: 16px; line-height: 1.55; }
+/* long quotes: with the script, a quote shows eight lines and a "View more" button opens the rest in place (site.js wraps the quote in .quote__body,
+   adds the button, and marks a quote .is-full when it fits or is open). Without the script every quote shows in full, as written in the page.
+   The cut text stays in the page for screen readers. The paragraph gap becomes a margin, because the line clamp needs its own display type. */
+.quote__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; }
+.js .quote blockquote:not(.is-full) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+.js .quote blockquote:not(.is-full) p + p { margin-top: 14px; }
+.quote__more { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
+.quote__more[hidden] { display: none; }
+.quote__who { display: grid; gap: 2px; padding-top: 20px; border-top: 1px dashed var(--line-2); }
+.quote__who strong { font-size: 17px; font-weight: 600; }
+.quote__who span { color: var(--muted); font-size: 15px; }
+
+
+/* about */
+.about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.about__text { display: grid; justify-items: start; gap: 20px; }
+.about__text p { color: var(--muted); }
+.about__text > p:not(.about__sign) { max-width: 34em; text-wrap: pretty; }
+.about__sign { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px dashed var(--line-2); width: 100%; font-size: 15px; }
+.about__sign img { width: 28px; height: 28px; }
+.about__sign strong { font-weight: 600; }
+
+/* contact */
+.contact__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; padding-block: 72px; }
+.contact__text { display: grid; justify-items: start; gap: 20px; }
+.contact__text .lead { max-width: 34em; }
+/* brand and social links under the lead: in the contact section's text column on the home page, and in the closing block of the work and blog pages
+   (centred there, like the rest of that block, with the button after them). The 12px on top of the column's 20px row gap puts them 32px under the sentence. */
+.contact__brand { display: grid; justify-items: start; gap: 16px; margin-top: 12px; }
+.head.cta .contact__brand { justify-items: center; }
+.head.cta .contact__brand + .btn { margin-top: 12px; }
+.form { display: grid; gap: 16px; padding: 28px; }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 15px; font-weight: 500; }
+.field input, .field textarea, .field select { width: 100%; padding: 13px 14px; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: var(--bg); font-size: 16px; line-height: 1.4; }
+.field textarea { min-height: 132px; resize: vertical; }
+/* when the browser jumps to a field that needs fixing, its label stays clear of the sticky bar */
+.field input, .field textarea, .field select { scroll-margin-top: 44px; }
+.field select {
+  appearance: none; -webkit-appearance: none; padding-right: 44px; cursor: pointer; color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23a3a5ab' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px;
+}
+.field select:invalid { color: var(--muted); }
+.field select option { background: var(--panel); color: var(--text); }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible { outline-offset: 0; border-color: var(--accent-text); }
+/* form states: a message under a field that needs fixing, a line when sending failed, and the thank-you that replaces the fields */
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field__error, .form__error { color: var(--error); font-size: 14px; line-height: 1.4; }
+.field__error:empty, .form__error:empty { display: none; }
+/* phone number: a country picker and the number, side by side. The picker is intl-tel-input (assets/vendor/intl-tel-input); its own
+   stylesheet is loaded before this one, and these rules dress it like the other fields: same height, border, corners, focus and error. */
+.iti { --iti-border-color: var(--line-2); --iti-country-selector-bg: var(--panel-2); --iti-hover-color: rgba(245, 244, 240, 0.08); --iti-icon-color: var(--muted); --iti-spacer-horizontal: 14px; --iti-arrow-size: 6px; }
+.field .iti { display: flex; gap: 8px; width: 100%; }
+.field .iti__country-container { position: static; flex: none; padding: 0; }
+.field .iti__selected-country { gap: 8px; height: 100%; min-width: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: var(--bg); font-size: 16px; line-height: 1.4; cursor: pointer; transition: background-color 150ms ease; }
+/* flag, dial code, arrow: the library's own order is flag, arrow, dial code */
+.field .iti__selected-country-primary { display: contents; }
+.field .iti__selected-dial-code { order: 1; margin-left: 0; font-variant-numeric: tabular-nums; }
+.field .iti__arrow { order: 2; margin-left: 0; margin-top: -3px; }
+.field .iti__arrow--up { margin-top: 3px; }
+.field .iti__selected-country:focus-visible { outline-offset: 0; border-color: var(--accent-text); border-radius: var(--r-btn); }
+.field .iti:has([aria-invalid="true"]) .iti__selected-country { border-color: var(--error); }
+@media (hover: hover) and (pointer: fine) { .field .iti__selected-country:hover { background: var(--panel-2); } }
+.field .iti__selected-country[aria-expanded="true"] { background: var(--panel-2); }
+.field .iti input.iti__tel-input { flex: 1 1 0; min-width: 0; padding-left: 14px !important; }
+/* the list of countries: under the whole row on wide screens, a full-screen sheet on phones (the library decides which) */
+.iti__country-selector { border-radius: var(--r-btn); color: var(--text); font-size: 15px; line-height: 1.4; overflow: hidden; }
+.iti--inline-country-selector .iti__country-selector { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+.field .iti__country-selector { width: 100% !important; }
+/* the search box sits inside the form, so the form's own field rules (border, padding, fill) are taken off it again */
+.iti .iti__search-input { min-height: 44px; padding: 8px calc(var(--iti-spacer-horizontal) * 2 + var(--iti-clear-icon-size)) 8px calc(var(--iti-spacer-horizontal) * 2 + var(--iti-globe-icon-size)); border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+.iti .iti__search-input::placeholder { color: var(--muted); opacity: 1; }
+.iti .iti__search-input:focus-visible { outline-offset: -2px; border-radius: var(--r-btn) var(--r-btn) 0 0; }
+.iti__search-clear:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 0; }
+.iti__country-list { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+.iti--inline-country-selector .iti__country-list { max-height: 232px; }
+.iti__country { min-height: 40px; }
+.iti__country.iti__highlight { box-shadow: inset 2px 0 0 var(--accent-text); }
+.iti__dial-code { color: var(--muted); font-variant-numeric: tabular-nums; }
+.iti__country-check { color: var(--accent-text); }
+.iti__no-results { color: var(--muted); }
+.iti__flag { box-shadow: 0 0 0 1px rgba(245, 244, 240, 0.14); }
+.iti--fullscreen-popup.iti--detached-country-selector { padding-inline: 16px; background-color: rgba(11, 11, 12, 0.8); }
+.iti--fullscreen-popup .iti__country-selector { border: 1px solid var(--line-2); overflow: visible; }
+.iti--fullscreen-popup .iti__country-list { border-radius: 0 0 var(--r-btn) var(--r-btn); }
+.iti--fullscreen-popup .iti__country { min-height: 48px; }
+.iti--fullscreen-popup .iti__close-button { right: 0; color: var(--text); }
+.form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.form__foot .btn { position: relative; flex: none; }
+.btn[disabled] { cursor: progress; }
+/* while sending, the label gives way to a spinner; the button keeps its size */
+.form.is-sending .btn { color: transparent; }
+.form.is-sending .btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid var(--accent-ink); border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.form__done { display: none; }
+.form.is-sent { align-content: center; }
+.form.is-sent > :not(.form__done) { display: none; }
+.form.is-sent .form__done { display: grid; justify-items: start; gap: 16px; outline-offset: 8px; }
+.form__done svg { width: 36px; height: 36px; color: var(--accent-text); }
+.form__done p { max-width: 22em; font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) { .form.is-sent .form__done { animation: enter 300ms var(--ease-out) both; } }
+
+/* footer */
+.footer { padding-block: 72px 40px; }
+/* the site map: two link columns on the same two column lines as the contact section above (5 to 6, 56px apart) */
+.footer__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px 56px; padding-block: 56px 48px; }
+.footer h2 { font-size: 16px; font-weight: 600; letter-spacing: 0; margin-bottom: 10px; }
+.footer__col a { display: flex; align-items: center; min-height: 36px; color: var(--muted); font-size: 15px; text-decoration: none; transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .footer__col a:hover { color: var(--text); } }
+.footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 24px; color: var(--muted); font-size: 14px; }
+/* back to top: the round arrow button from Testimonials, as a link */
+.footer__bottom .round { flex: none; color: var(--text); text-decoration: none; }
+.footer__bottom .round:focus-visible { border-radius: 50%; }
+.socials { display: flex; gap: 8px; }
+.socials a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; color: var(--text); transition: transform 160ms var(--ease-out), border-color 150ms ease, color 150ms ease; }
+.socials a:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) { .socials a:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+.socials svg { width: 20px; height: 20px; }
+
+/* Telegram: the floating button at the bottom right of every page. A 56px circle in the secondary button's fill with the
+   paper plane in the accent, and no border or line around it (the owner's request); only the shadow sets it off the page,
+   and the yellow focus ring is the one ring it ever shows. The plane keeps the place it has in Telegram's own logo, which is a little left of and below the
+   exact centre, so it looks centred. No Telegram blue, no glow, no gradient.
+   It is hidden until assets/site.js gives it "is-on", so without the script it never covers anything (the same link is in the
+   social links). The script takes "is-on" away while the contact block or the footer is on screen, and while the carousel dots
+   or the testimonial arrows pass under it. While hidden it cannot be clicked or reached with the keyboard (visibility).
+   It sits under the menu bar (z-index) and steps aside while the phone menu is open. */
+.tg {
+  position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+  display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%;
+  background: var(--panel-2); color: var(--accent-text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; transform: scale(0.94);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms, background-color 150ms ease;
+}
+.tg svg { width: 48px; height: 48px; }
+.tg.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 250ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s, background-color 150ms ease; }
+.tg.is-on:active { transform: scale(0.95); }
+.tg:focus-visible { border-radius: 50%; }
+.nav.is-open ~ .tg { opacity: 0; visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .tg:hover { background: var(--panel-3); } }
+@media (min-width: 900px) { .tg { right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
+
+/* detail pages */
+.detail { padding-block: 64px 0; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; }
+.back { transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .back:hover { color: var(--text); } }
+.detail__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: end; margin-block: 20px 48px; }
+.detail__title { display: grid; justify-items: start; gap: 20px; }
+.detail__title h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; }
+.detail__result { display: grid; gap: 10px; padding: 24px 28px; }
+.detail__result .work__metric { margin: 0; }
+.detail__shot { display: block; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--shot); }
+.detail__shot img { width: 100%; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.fact { display: grid; align-content: start; gap: 14px; padding: 28px; }
+.fact h2 { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+.fact p { font-size: 16px; }
+.detail__tools { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 40px; align-items: center; margin-top: 20px; padding: 24px 28px; }
+.detail__tools h2 { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 64px; }
+.pager a { display: grid; gap: 6px; padding: 24px 28px; text-decoration: none; transition: transform 160ms var(--ease-out), border-color 150ms ease; }
+.pager a:active { transform: scale(0.99); }
+@media (hover: hover) and (pointer: fine) { .pager a:hover { border-color: var(--line-2); } }
+.pager a:last-child { text-align: right; }
+.pager span { color: var(--muted); font-size: 14px; }
+.head.cta { margin-block: 72px; }
+.pager strong { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* blog: the list of posts (blog/index.html) and the posts. They use the detail page's frame with a narrower column for reading. */
+.post { --wrap: 720px; }
+.post__head { display: grid; justify-items: start; gap: 20px; margin-block: 20px 48px; }
+.post__head h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.04; }
+.post__role { color: var(--accent-text); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.post__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.post__body > * { min-width: 0; overflow-wrap: anywhere; }
+.post__body h2 { margin-top: 28px; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; }
+.post__body p, .post__body li { text-wrap: pretty; }
+.post__body p a { color: var(--accent-text); }
+.post__body strong { font-weight: 600; }
+.post__list, .post__steps { display: grid; gap: 14px; }
+.post__list li { position: relative; padding-left: 22px; }
+.post__list li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.post__steps { counter-reset: step; }
+.post__steps li { position: relative; min-height: 30px; padding-left: 46px; counter-increment: step; }
+.post__steps li::before { content: counter(step); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line-2); border-radius: 50%; color: var(--accent-text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.post__case { display: grid; gap: 6px; padding: 24px 28px; text-decoration: none; transition: transform 160ms var(--ease-out), border-color 150ms ease; }
+.post__case span { color: var(--muted); font-size: 15px; }
+.post__case span:first-child { font-size: 14px; }
+.post__case strong { font-size: 19px; letter-spacing: -0.01em; }
+.posts { display: grid; gap: 16px; }
+.posts a { display: grid; gap: 8px; padding: 24px 28px; text-decoration: none; transition: transform 160ms var(--ease-out), border-color 150ms ease; }
+.posts h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+.posts p { color: var(--muted); font-size: 16px; }
+/* date and reading time: one small muted line, on a post's card and under the title and summary on its page */
+.post__meta, .posts .post__meta { color: var(--muted); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.post__head .post__meta { margin-top: -8px; }
+.posts a:active, .post__case:active { transform: scale(0.99); }
+@media (hover: hover) and (pointer: fine) { .posts a:hover, .post__case:hover { border-color: var(--line-2); } }
+.legal { --wrap: 680px; padding-block: 64px 32px; }
+.legal__head { display: grid; justify-items: center; gap: 16px; margin-bottom: 56px; text-align: center; }
+.legal__head h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.04; }
+.legal__date { color: var(--muted); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.legal__body > h2:first-child { margin-top: 0; }
+.letters__word { display: inline-block; white-space: nowrap; }
+.letters__letter { display: inline-block; }
+
+/* motion. Everything is visible without JS; with JS each part comes in once.
+   Reveals, hovers and presses stay under 300ms on a strong ease-out. Movement tied to the scroll position is listed at the end of this block. The count-up of the case study metrics (about a second, in site.js) is the one long motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(12px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); transition-delay: calc(var(--i, 0) * 50ms); }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
+  /* pictures are uncovered from the top instead of sliding */
+  .js [data-reveal='wipe'] { opacity: 1; transform: none; clip-path: inset(0 0 100% 0 round var(--r-card)); transition: clip-path 300ms var(--ease-in-out); }
+  .js [data-reveal='wipe'].is-in { clip-path: inset(0 0 0 0 round var(--r-card)); }
+  /* how I work, 900px and up: the journey's line is uncovered from left to right, once, when the first step comes into view */
+  @media (min-width: 900px) {
+    @supports selector(:has(a)) {
+      .js .steps::before { clip-path: inset(-4px 100% -4px 0); transition: clip-path 300ms var(--ease-in-out); }
+      .js .steps:has(> li.is-in)::before { clip-path: inset(-4px 0 -4px 0); }
+    }
+  }
+  .js [data-enter] { animation: enter 300ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms + 60ms); }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+  .js [data-letters]:not(.is-split) { opacity: 0; animation: letters-late 1ms linear 3s forwards; }
+  @keyframes letters-late { to { opacity: 1; } }
+  .js .letters__letter { animation: letter 500ms var(--ease-out) both; animation-delay: calc(var(--n, 0) * 40ms); }
+  @keyframes letter { from { opacity: 0; filter: blur(10px); transform: translateY(12px); } }
+  .js [data-rise] { animation: rise 800ms var(--ease-out) both; animation-delay: var(--rise-wait, 480ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  /* hero headline cursor: blinks while a phrase rests, stays lit while letters are typed or deleted */
+  .hero__type::after { animation: caret 1s steps(1, end) infinite; }
+  .hero__type.is-moving::after { animation: none; }
+  @keyframes caret { 50% { opacity: 0; } }
+  /* text groups come in line by line: the group itself stays put and its lines follow each other (label, heading, paragraph ...).
+     Same reveal as above, on the children instead of the group, so no element is animated twice. */
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > * { opacity: 0; transform: translateY(12px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal].is-in > * { opacity: 1; transform: none; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > :nth-child(2) { transition-delay: 60ms; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > :nth-child(3) { transition-delay: 110ms; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > :nth-child(4) { transition-delay: 150ms; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > :nth-child(5) { transition-delay: 180ms; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > :nth-child(n+6) { transition-delay: 200ms; }
+  /* a button in such a group only fades: its own press and hover transitions stay as they are */
+  .js .work__text[data-reveal] > .btn { transform: none; transition: opacity 280ms var(--ease-out) 200ms, transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; }
+  /* a title marked data-letters inside a reveal block: its letters (the same animation as the privacy policy title) wait, invisible,
+     until the block comes into view, then play once. The title itself takes no part in the block's fade, so it is animated once only. */
+  .js [data-reveal]:not(.is-in) [data-letters] .letters__letter { animation-play-state: paused; }
+  .js :is(.head, .process__head, .about__text, .contact__text, .work__text)[data-reveal] > [data-letters].is-split { opacity: 1; transform: none; transition: none; }
+  /* the testimonials bar fades as one block and its title sits one level down: the bar stays put, and its label and arrows fade as they did */
+  .js .said__bar[data-reveal] { opacity: 1; transform: none; transition: none; }
+  .js .said__bar[data-reveal] :is(.pill, .said__nav) { opacity: 0; transform: translateY(12px); transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out); }
+  .js .said__bar[data-reveal].is-in :is(.pill, .said__nav) { opacity: 1; transform: none; }
+
+  /* scroll motion, driven by the scroll-craft engine (assets/scrollcraft.js, unedited; site.js starts it and it adds .sc-ready).
+     Each element marked data-sc-act in the page gets its own progress from the engine as --sc-p: 0 when its top edge reaches the bottom
+     of the screen, 0.5 half way up, 1 when it has left at the top. These rules turn that number into small movement, and nothing else moves it.
+     --e is the entrance: 0 to 1 over the first 30% of that trip, then it stays at 1.
+     --plx scales every distance: 1 on a wide screen with a mouse, 0.5 on phones and tablets (set in site.js).
+     Only transform, opacity and clip-path change, so no element changes the layout. Without the engine, or with reduced motion, none of this applies. */
+  .sc-ready [data-sc-act="flow"] { --e: clamp(0, calc(var(--sc-p, 0.5) * 3.4), 1); }
+  /* case study screenshots and the About picture: middle layer. They rise a little slower than the text beside them, and settle in size and strength as they arrive */
+  .sc-ready :is(.work__shot, .slot--about)[data-sc-act] { opacity: calc(0.6 + 0.4 * var(--e)); scale: calc(1 - 0.04 * var(--plx) * (1 - var(--e))); translate: 0 calc((0.5 - var(--sc-p, 0.5)) * 32px * var(--plx)); will-change: transform, opacity; }
+  /* photos in "who this is for": 14px of drift in all */
+  .sc-ready .who__slot[data-sc-act] { translate: 0 calc((0.5 - var(--sc-p, 0.5)) * 14px * var(--plx)); }
+  /* 3D icons in "How I work": the same drift and the page's only rotation, 3 degrees each way at most */
+  .sc-ready .icon--art[data-sc-act] { translate: 0 calc((0.5 - var(--sc-p, 0.5)) * 14px * var(--plx)); rotate: calc((0.5 - var(--sc-p, 0.5)) * 6deg * var(--plx)); }
+  /* pictures in the "What I do" cards: each is 10% larger than its frame and shifts inside it, 5% of the frame each way (4.545% of the picture) */
+  .sc-ready .cap__slot[data-sc-act] > img { translate: 0 calc((var(--sc-p, 0.5) - 0.5) * 9.09% * var(--plx)); will-change: transform; }
+  /* except what-4, the page screenshot: it fills its frame exactly, so there is no spare edge to shift into */
+  .sc-ready .cap__slot[data-slot="what-4"][data-sc-act] > img { translate: none; will-change: auto; }
+  /* dashed rules between groups: drawn outward from the centre as they arrive (the dots at the ends sit 3px outside the line, hence -4px) */
+  .sc-ready .rule[data-sc-act] { clip-path: inset(-4px calc((1 - var(--e)) * 50%)); }
+  /* hero: the video drifts 12px each way behind the text column. Its playback is never touched. */
+  .sc-ready .slot--hero > video[data-sc-act] { translate: 0 calc((0.5 - var(--sc-p, 0.5)) * 24px * var(--plx)); will-change: transform; }
+  /* page background, wide mouse screens only: from the top of the page to the bottom it drifts up by about 5% of the screen height
+     and grows from 1.09 to 1.16 times. It is always larger than the screen by more than it moves, so no edge ever shows. */
+  .sc-ready.sc-full .pagebg__media { scale: calc(1.08 + 0.08 * var(--sc-p, 0)); translate: 0 calc((0.5 - var(--sc-p, 0.5)) * 6%); will-change: transform; }
+}
+:root { --plx: 0.5; }
+:root.sc-full { --plx: 1; }
+/* reduced motion: no movement, a short fade only */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 0; transition: opacity 200ms ease; }
+  .js [data-reveal].is-in { opacity: 1; }
+  .js [data-enter] { animation: fade 200ms ease both; }
+  .hero__type::after { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  .btn, .round, .socials a, .pager a, .posts a, .post__case, .nav__toggle, .nav__toggle span, .work__shot img { transition-property: background-color, border-color, color, opacity; }
+  .form.is-sending .btn::after { animation: none; border-right-color: var(--accent-ink); opacity: 0.5; }
+  .btn:active, .round:active:not([disabled]), .socials a:active, .pager a:active, .posts a:active, .post__case:active, .nav__toggle:active { transform: none; }
+  /* the Telegram button only fades: it never changes size */
+  .tg, .tg.is-on, .tg.is-on:active { transform: none; }
+}
+@media print { .tg { display: none; } }
+@media print { .pagebg { display: none; } .hero { background: none; } .hero__type::after { display: none; } .steps::before { clip-path: none !important; } }
+@media print { .letters__letter { animation: none !important; } }
+@media print { [data-reveal], [data-reveal] > *, .said__bar .pill, [data-enter], [data-sc-act], [data-sc-act] > img { opacity: 1 !important; transform: none !important; translate: none !important; scale: none !important; rotate: none !important; clip-path: none !important; } }
+
+/* tablet */
+@media (max-width: 899px) {
+  :root { --sec: 80px; }
+  .hero { --hero-fade: 80px; padding-block: 56px var(--hero-fade); }
+  .hero__grid, .about__grid, .contact__in, .detail__head { grid-template-columns: minmax(0, 1fr); }
+  .hero__grid { gap: 48px; }
+  .about__grid, .contact__in { gap: 40px; }
+  .who__track { grid-auto-columns: calc((100% - 20px) / 2); }
+  .footer__col a { min-height: 44px; padding-block: 8px; line-height: 1.35; }
+  .work__item { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .work__shot { order: -1; }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .footer__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+}
+
+/* phone */
+@media (max-width: 599px) {
+  :root { --pad: 20px; --sec: 64px; }
+  body { font-size: 16px; }
+  .head { margin-bottom: 40px; gap: 16px; }
+  .head.cta .contact__brand, .head.cta .contact__brand + .btn { margin-top: 16px; }   /* the row gap is 16px here: still 32px under the sentence */
+  .hero { --hero-fade: 64px; padding-block: 40px var(--hero-fade); }
+  .hero__actions { width: 100%; }
+  .hero__actions .btn { flex: 1 1 100%; }
+  .nav__bar { gap: 0 12px; padding: 8px 8px 8px 12px; }
+  .nav__side .btn { padding-inline: 14px; }
+  /* phones: one column */
+  .caps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cap, .cap:nth-child(n + 3) { grid-row: auto; grid-template-rows: auto auto auto auto; margin-top: 0; padding: 20px; }
+  .cap__slot { margin-bottom: 16px; }
+  .steps > li { grid-template-columns: 32px 44px minmax(0, 1fr); gap: 14px; padding-block: 22px; }
+  .steps h3 { font-size: 20px; }
+  .work__item { padding-block: 32px; }
+  .who__track { grid-auto-columns: 86%; }
+  .who__card { padding: 28px 22px 20px; }
+  .said__bar { margin-bottom: 28px; }
+  .quote { padding: 24px; }
+  .contact__in { padding-block: 56px; }
+  .form { padding: 20px; }
+  .form__foot .btn { flex: 1 1 100%; }
+  .detail { padding-top: 40px; }
+  .legal { padding-top: 40px; }
+  .legal__head { margin-bottom: 40px; }
+  .detail__tools { grid-template-columns: minmax(0, 1fr); }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager a:last-child { text-align: left; }
+}
+
+
+/* very narrow phones: the logo alone, so the bar stays one row */
+@media (max-width: 359px) {
+  .nav .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

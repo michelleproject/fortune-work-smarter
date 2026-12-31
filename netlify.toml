@@ -1,0 +1,6 @@
+# Netlify builds the site with this file. It publishes only the publish/ folder, which the build command makes
+# from the pages and the files they use. The notes and source files in this project stay out of it.
+# These two values replace the build command and publish directory set in the Netlify UI.
+[build]
+  command = "node tools/make-publish.mjs"
+  publish = "publish"

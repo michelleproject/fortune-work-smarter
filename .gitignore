@@ -1,0 +1,24 @@
+# design tooling state and screenshots: not part of the site
+.impeccable/
+.taste-skill/
+.playwright-mcp/
+shots/
+
+# source files kept on this computer only
+raw/
+
+# secrets and local settings
+.env
+.env.*
+
+# dependencies and deployment state
+node_modules/
+.vercel/
+
+# the folder Netlify publishes: a copy made by tools/make-publish.mjs
+publish/
+
+# system files
+.DS_Store
+Thumbs.db
+desktop.ini
